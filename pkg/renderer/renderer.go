@@ -11,8 +11,6 @@ import (
 	"time"
 )
 
-var logger *slog.Logger
-
 type NoSuchTemplateError struct {
 	name string
 }
@@ -29,14 +27,7 @@ type Renderer struct {
 	templateSuffix string
 }
 
-func New(log *slog.Logger, templateFS fs.FS, templateSuffix string, defaultData map[string]any) (*Renderer, error) {
-	if log == nil {
-		log = slog.Default().With(
-			slog.String("package", "renderer"),
-		)
-	}
-	*logger = *log
-
+func New(templateFS fs.FS, templateSuffix string, defaultData map[string]any) (*Renderer, error) {
 	r := &Renderer{
 		defaultData:    defaultData,
 		templates:      make(map[string]*template.Template),
@@ -67,7 +58,7 @@ func (r *Renderer) initTemplates(templateFS fs.FS) error {
 	}
 
 	if len(partials) == 0 {
-		logger.Warn("No partials found")
+		slog.Warn("No partials found")
 	}
 
 	baseFiles := append([]string{baseTemplateName}, partials...)
@@ -78,10 +69,10 @@ func (r *Renderer) initTemplates(templateFS fs.FS) error {
 	}
 
 	if len(foundLayoutFiles) == 0 {
-		logger.Warn("No layouts found")
+		slog.Warn("No layouts found")
 	}
 
-	logger.Debug("Parsing base template", slog.String("base_template", baseTemplateName), "baseFiles", baseFiles)
+	slog.Debug("Parsing base template", slog.String("base_template", baseTemplateName), "baseFiles", baseFiles)
 	baseTemplate, err := template.New(baseTemplateName).Funcs(r.funcs).ParseFS(templateFS, baseFiles...)
 	if err != nil {
 		return err
@@ -89,7 +80,7 @@ func (r *Renderer) initTemplates(templateFS fs.FS) error {
 
 	for _, layoutFile := range foundLayoutFiles {
 		layoutName := filepath.Base(layoutFile)
-		logger.Debug("Parsing layout", slog.String("template", layoutName))
+		slog.Debug("Parsing layout", slog.String("template", layoutName))
 
 		templ, err := baseTemplate.Clone()
 		if err != nil {
