@@ -1,4 +1,4 @@
-module dev.kaesebrot.eu/go/commons
+module dev.kaesebrot.eu/go/web-commons
 
 go 1.26
 
